@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("style.css","utf8"),js=fs.readFileSync("filter.js","utf8");
 const jobs=[...html.matchAll(/<article class="job"[^>]*>[\s\S]*?<\/article>/g)].map(x=>x[0]);
-assert.equal(jobs.length,11,"Expected 11 verified Saint-Georges jobs");
+assert.equal(jobs.length,13,"Expected 13 verified Saint-Georges jobs");
 const ids=[...html.matchAll(/<img[^>]*src="https:\/\/images\.pexels\.com\/photos\/(\d+)/g)].map(x=>x[1]);
-assert.equal(ids.length,13,"One hero + 11 vacancies + one team photo");
+assert.equal(ids.length,15,"One hero + 13 vacancies + one team photo");
 assert.equal(new Set(ids).size,ids.length,"Do not repeat stock images on the site");
 assert.equal(jobs.filter(x=>x.includes('class="job-pay-amount"')).length,9,"Nine official wage ranges");
-assert.equal(jobs.filter(x=>x.includes("Зарплата не указана")).length,2,"Two undisclosed salaries");
+assert.equal(jobs.filter(x=>x.includes("Зарплата не указана")).length,4,"Four undisclosed salaries");
 for(const job of jobs){assert(job.includes("https://www.manac.com/ca/fr/compagnie/carrieres/"),"Every vacancy needs an official source");assert(job.includes('class="job-photo"'),"Every vacancy needs a photo");}
 for(const tag of ['rel="canonical"','name="description"','lang="ru"','id="jobSearch"','id="jobStatus"'])assert(html.includes(tag),"Missing HTML requirement "+tag);
 for(const asset of ["assets/qx-logo-180.png","assets/qx-favicon-48.png","filter.js","style.css"])assert(fs.existsSync(asset),"Missing standalone resource "+asset);
@@ -22,9 +22,9 @@ assert(!css.includes(".job-pay-amount{margin-top:5px;color:#b7ffe6;font:700 clam
 assert(js.includes("aria-pressed")&&js.includes("jobSearch"),"Interactive filters must remain intact");
 console.log("Passed: independent Manac assets, photos, salaries, official links, accessibility and basic SEO.");
 
-// Post-migration audit: classify IT technician within the Office & IT filter.
-const itCard=jobs.find(job=>job.includes('<h3>Technicien(ne) informatique</h3>'));
-assert(itCard && itCard.includes('data-category="office"'),"IT technician must appear under Office & IT");
+// Classify business systems within the Office & IT filter.
+const itCard=jobs.find(job=>job.includes('<h3>Spécialiste informatique de gestion</h3>'));
+assert(itCard && itCard.includes('data-category="office"'),"Business systems specialist must appear under Office & IT");
 assert(html.includes('meta name="site-repository" content="qexus/manac"'),"Standalone repository marker must be present");
 assert(html.includes('rel="icon"')&&html.includes('assets/qx-favicon-48.png'),"Local favicon must be referenced");
 assert(html.includes('https://qexus.github.io/assets/fonts/fonts.css')&&!html.includes('fonts.googleapis.com'),"Fonts must be self-hosted (no Google Fonts requests)");
@@ -37,8 +37,10 @@ for(const lang of ["fr","uk"]){
  assert(local.includes('<html lang="'+lang+'">'),"Localized Manac HTML lang "+lang);
  assert(local.includes('<link rel="canonical" href="https://qexus.github.io/manac/'+lang+'/">'),"Localized self canonical "+lang);
  assert(local.includes('hreflang="ru"')&&local.includes('hreflang="fr"')&&local.includes('hreflang="uk"'),"Missing alternate links");
+ const slugs=page=>[...page.matchAll(/class="job-foot"[\s\S]*?href="https:\/\/www\.manac\.com\/ca\/fr\/compagnie\/carrieres\/([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(slugs(local),slugs(html),"Vacancy links must match the original edition");
  const cards=[...local.matchAll(/<article class="job"[\s\S]*?<\/article>/g)];
- assert.equal(cards.length,11,"Localized Manac needs all 11 jobs");
+ assert.equal(cards.length,jobs.length,"Localized Manac needs all verified jobs");
  assert.equal(cards.filter(c=>c[0].includes('class="job-pay-amount"')).length,9,"Nine official pay rates must be preserved");
  assert(local.includes('data-mail-user="reserout"')&&local.includes("info@manac.com"),"Both contacts preserved");
  assert(local.includes('href="../style.css"')&&local.includes('src="../filter.js"'),"Assets must work under language subdir");
@@ -88,13 +90,13 @@ for (const [file, visible, aria] of [
   assert(csp.includes("script-src 'self'")&&csp.includes("connect-src 'self'"), 'Manac requires strict same-origin script/network CSP: '+file);
   const anchors=[...page.matchAll(/<a\b[^>]*aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
     .filter(m=>m[1].includes('Manac:')||m[1].includes('Manac :'));
-  assert.equal(anchors.length,11,'Expected eleven vacancy links with accessible labels: '+file);
+  assert.equal(anchors.length,jobs.length,'Expected all vacancy links with accessible labels: '+file);
   for(const match of anchors) {
     assert(match[1].startsWith(aria),'Accessible name must begin with visible vacancy action: '+file);
     assert(match[2].includes(visible),'Every link must have its visible CTA: '+file);
   }
   const images=[...page.matchAll(/<img\s+src="https:\/\/images\.pexels\.com\/[^"]+"[^>]*>/g)];
-  assert.equal(images.length,13,'Missing one of the credited Pexels photos: '+file);
+  assert.equal(images.length,jobs.length+2,'Missing one of the credited Pexels photos: '+file);
   assert(images.every(m=>m[0].includes('crossorigin="anonymous"')),'Third-party images must not request user credentials: '+file);
   assert(!page.includes('w=1700'),'Oversized hero image request is deprecated: '+file);
 }
