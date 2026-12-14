@@ -4,7 +4,7 @@ const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("style.css",
 const jobs=[...html.matchAll(/<article class="job"[^>]*>[\s\S]*?<\/article>/g)].map(x=>x[0]);
 assert.equal(jobs.length,13,"Expected 13 verified Saint-Georges jobs");
 const ids=[...html.matchAll(/<img[^>]*src="https:\/\/images\.pexels\.com\/photos\/(\d+)/g)].map(x=>x[1]);
-assert.equal(ids.length,15,"One hero + 13 vacancies + one team photo");
+assert.equal(ids.length+1,jobs.length+2,"One hero + all vacancies + one story photo");
 assert.equal(new Set(ids).size,ids.length,"Do not repeat stock images on the site");
 assert.equal(jobs.filter(x=>x.includes('class="job-pay-amount"')).length,9,"Nine official wage ranges");
 assert.equal(jobs.filter(x=>x.includes("Зарплата не указана")).length,4,"Four undisclosed salaries");
@@ -14,7 +14,7 @@ for(const asset of ["assets/qx-logo-180.png","assets/qx-favicon-48.png","filter.
 assert(html.includes('data-mail-user="reserout" data-mail-domain="gmail.com"')&&html.includes("info@manac.com"),"Contact emails missing");
 for(const f of ["index.html","fr/index.html","uk/index.html"])assert(!fs.readFileSync(f,"utf8").includes("reserout@gmail.com"),"Personal Gmail must not appear in plain HTML (spam harvesting): "+f);
 assert(fs.readFileSync("filter.js","utf8").includes("data-mail-user"),"filter.js must assemble the protected mailto link");
-assert(html.includes("не официальный сайт Manac")&&html.includes("Все фотографии взяты из Pexels"),"Disclosure required");
+assert(html.includes("не официальный сайт Manac")&&html.includes("Фотографии из Pexels и Pixabay"),"Disclosure required");
 assert(html.includes('href="https://qexus.github.io/work.html"'),"Back link to career hub missing");
 assert(!html.includes("media.manac.com"),"Original Manac-owned photos must not be used");
 assert(!html.includes("../assets/"),"Standalone project cannot depend on root brand files");
@@ -96,7 +96,11 @@ for (const [file, visible, aria] of [
     assert(match[2].includes(visible),'Every link must have its visible CTA: '+file);
   }
   const images=[...page.matchAll(/<img\s+src="https:\/\/images\.pexels\.com\/[^"]+"[^>]*>/g)];
-  assert.equal(images.length,jobs.length+2,'Missing one of the credited Pexels photos: '+file);
+  const localStock = [...page.matchAll(/<img\s+src="(?:\.\.\/)?assets\/sheet-metal-press\.jpg"[^>]*>/g)];
+  assert.equal(localStock.length,1,'Expected the local press brake photo: '+file);
+  assert(fs.existsSync('assets/sheet-metal-press.jpg'),'Missing local press brake asset');
+  assert(page.includes('pixabay.com/photos/metal-press-industrial-equipment-853694/'),'Pixabay attribution missing: '+file);
+  assert.equal(images.length+localStock.length,jobs.length+2,'Missing one of the credited stock photos: '+file);
   assert(images.every(m=>m[0].includes('crossorigin="anonymous"')),'Third-party images must not request user credentials: '+file);
   assert(!page.includes('w=1700'),'Oversized hero image request is deprecated: '+file);
 }
