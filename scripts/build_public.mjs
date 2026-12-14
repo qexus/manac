@@ -7,7 +7,7 @@ const output = 'dist';
 const files = [
   '.nojekyll', 'index.html', 'fr/index.html', 'uk/index.html',
   'style.css', 'i18n.css', 'filter.js',
-  'assets/qx-logo-180.png', 'assets/qx-favicon-48.png'
+  'assets/qx-logo-180.png', 'assets/qx-favicon-48.png', 'assets/sheet-metal-press.jpg'
 ];
 rmSync(output, { recursive: true, force: true });
 for (const file of files) {
