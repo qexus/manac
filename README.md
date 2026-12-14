@@ -18,7 +18,7 @@
 
 ## Фотографии
 
-Иллюстрации профессий взяты из **Pexels**. Это **не** фотографии сотрудников или цехов Manac. Условия использования: https://www.pexels.com/license/. Ссылки на исходные изображения размещены непосредственно в HTML-коде.
+Большинство иллюстраций профессий взято из **Pexels**. Фото оператора листогибочного пресса: [JonKline / Pixabay](https://pixabay.com/photos/metal-press-industrial-equipment-853694/), [лицензия Pixabay](https://pixabay.com/service/license-summary/). Это **не** фотографии сотрудников или цехов Manac. Условия использования: https://www.pexels.com/license/. Ссылки на исходные изображения размещены непосредственно в HTML-коде.
 
 ## Развёртывание на GitHub Pages
 
