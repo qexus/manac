@@ -6,7 +6,7 @@ import { dirname, join, posix } from 'node:path';
 const output = 'dist';
 const files = [
   '.nojekyll', 'index.html', 'fr/index.html', 'uk/index.html',
-  'style.css', 'i18n.css', 'filter.js',
+  'style.css', 'i18n.css', 'filter.js', 'qexus-online.js',
   'assets/qx-logo-180.png', 'assets/qx-favicon-48.png', 'assets/sheet-metal-press.jpg'
 ];
 rmSync(output, { recursive: true, force: true });
